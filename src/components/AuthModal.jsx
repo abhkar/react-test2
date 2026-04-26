@@ -32,8 +32,13 @@ export default function AuthModal({ onClose, accent }) {
       "auth/popup-closed-by-user": "Sign-in window closed.",
       "auth/network-request-failed": "Network error — check your connection.",
       "auth/invalid-credential": "Incorrect email or password.",
+      "auth/unauthorized-domain": "This domain isn't authorized. In Firebase Console → Authentication → Settings → Authorized domains, add 'localhost'.",
+      "auth/operation-not-allowed": "This sign-in method isn't enabled. Enable it in Firebase Console → Authentication → Sign-in method.",
+      "auth/popup-blocked": "Popup was blocked by your browser. Allow popups for this site and try again.",
+      "auth/cancelled-popup-request": "Sign-in cancelled.",
+      "auth/internal-error": "Firebase internal error. Check your API key and authorized domains.",
     };
-    return map[code] || "Something went wrong. Please try again.";
+    return map[code] || `Sign-in failed (${code}). Check the browser console for details.`;
   }
 
   async function handleGoogle() {
@@ -43,6 +48,7 @@ export default function AuthModal({ onClose, accent }) {
       await signInWithGoogle();
       onClose();
     } catch (e) {
+      console.error("Google sign-in error:", e.code, e.message);
       setError(friendlyError(e.code));
     } finally {
       setGoogleLoading(false);
@@ -61,6 +67,7 @@ export default function AuthModal({ onClose, accent }) {
       }
       onClose();
     } catch (e) {
+      console.error("Email sign-in error:", e.code, e.message);
       setError(friendlyError(e.code));
     } finally {
       setLoading(false);
